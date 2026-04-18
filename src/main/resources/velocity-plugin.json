@@ -1,0 +1,11 @@
+{
+  "id": "multijoin",
+  "name": "MultiJoin",
+  "version": "${version}",
+  "main": "top.syshub.multiJoin.MultiJoin",
+  "description": "Provide MultiJoin plugin interface.",
+  "url": "syshub.top",
+  "authors": [
+    "Dainsleif"
+  ]
+}
