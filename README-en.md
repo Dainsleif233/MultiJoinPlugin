@@ -2,22 +2,42 @@
 
 [简体中文](README.md)
 
-MultiJoin is a Velocity plugin that links a player's proxy-side identity with an external MultiJoin service. It provides player commands for requesting bind tokens, binding the current player to a token, and unbinding an existing MultiJoin profile.
+This repository is the Velocity-side companion plugin for [MultiJoin](https://github.com/Dainsleif233/MultiJoin). It is not the MultiJoin service itself.
 
-## What It Does
+[MultiJoin](https://github.com/Dainsleif233/MultiJoin) aggregates multiple Yggdrasil `hasJoined` endpoints, maintains `multijoin` profile metadata, and exposes the binding API. This repository only connects Velocity to that service by providing in-game bind and unbind commands.
 
-- Requests a bind token for the current player.
-- Binds the current player identity to a provided token.
-- Unbinds a player by reading existing `multijoin` data from the player's GameProfile.
-- Uses Velocity permissions to control bind and unbind access.
+## What This Repository Does
+
+- Requests bind tokens for players.
+- Lets players bind and unbind in game.
+- Reads `multijoin` data from the player's `GameProfile` so the main service can resolve unbind targets.
+- Uses Velocity permissions to control access to those commands.
+
+If you want to deploy MultiJoin itself, go to the MultiJoin repository above. Installing only this jar is not enough.
+
+## Dependency on MultiJoin
+
+Before using this plugin, MultiJoin must already be running and reachable from Velocity.
+
+By default, this plugin talks to:
+
+```properties
+http://127.0.0.1:2268/bind
+```
+
+That means:
+
+- MultiJoin must be started first;
+- both sides must use the same binding key;
+- if MultiJoin runs on another machine, replace `127.0.0.1` with the real host address.
 
 ## Installation
 
-1. Download the plugin jar.
-2. Put the jar into the Velocity `plugins` directory.
-3. Start Velocity once so the default configuration file is generated.
+1. Build or download the jar for this project.
+2. Put it into Velocity's `plugins` directory.
+3. Start Velocity once to generate the config file.
 4. Edit `config.properties` in the plugin data directory.
-5. Restart Velocity or reload the proxy.
+5. Restart Velocity.
 
 Default configuration:
 
@@ -26,11 +46,12 @@ api=http://127.0.0.1:2268/bind
 key=
 ```
 
-`api` should point to the MultiJoin binding service endpoint. `key` should match the access key expected by that service.
+Fields:
+
+- `api`: the binding endpoint exposed by MultiJoin.
+- `key`: must match the binding key configured in MultiJoin's `config.toml`.
 
 ## Commands
-
-The plugin registers `multijoin` as the main command and `mj` as the command alias used by Velocity.
 
 ```text
 /mj bind
@@ -38,7 +59,9 @@ The plugin registers `multijoin` as the main command and `mj` as the command ali
 /mj unbind
 ```
 
-`/mj bind` without arguments requests a token from the API and returns a clickable copy-to-clipboard token in chat. `/mj bind <token>` binds the current player to that token. `/mj unbind` removes the current player's existing MultiJoin binding.
+- `/mj bind`: requests a bind token from MultiJoin and returns a clickable copy-to-clipboard result in chat.
+- `/mj bind <token>`: binds the current player to the profile represented by that token.
+- `/mj unbind`: removes the current player's existing MultiJoin binding.
 
 ## Permissions
 
@@ -47,15 +70,13 @@ multijoin.bind
 multijoin.unbind
 ```
 
-Players need the matching permission before they can run the bind or unbind command.
+## Requirements and Caveats
 
-## Notes
-
-- This is a Velocity proxy plugin, not a Bukkit, Spigot, or Paper server plugin.
-- `api` and `key` must be configured, otherwise commands will fail.
-- Request parameters are currently appended directly to the URL, so token, key, and API values should use URL-safe characters.
-- The binding service is expected to return specific status codes: `200` for a successful token response, and `204` for successful bind and unbind responses.
-- Unbind requires a `multijoin` GameProfile property. If the player does not have that data, unbind will fail.
+- This is a Velocity plugin, not a Bukkit, Spigot, or Paper backend plugin.
+- MultiJoin must already be configured and running, otherwise all commands will fail.
+- `api` and `key` must not be empty.
+- Unbind depends on an existing `multijoin` property in the player's `GameProfile`.
+- Request parameters are appended directly to the URL, so `api`, `key`, and `token` should use URL-safe characters.
 
 ## License
 
